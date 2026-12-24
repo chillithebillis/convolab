@@ -164,6 +164,22 @@ kbd{font:10.5px var(--mono);border:1px solid var(--line3);border-bottom-width:2p
 #help code{font:12px var(--mono);color:var(--acc)}
 #toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--raise2);border:1px solid var(--line3);padding:8px 14px;border-radius:8px;font-size:12px;display:none;z-index:8;max-width:70%;text-align:center;box-shadow:0 12px 30px -10px #000}
 .nativeonly{display:none} body.native .nativeonly{display:block} body.native .webonly{display:none}
+/* phones and narrow windows (browser version only) */
+@media (max-width:820px){
+  body.web #app,body.web #app.nopanel{display:flex;flex-direction:column;height:100dvh}
+  body.web #stage{flex:none;height:auto;width:100%}
+  body.web #app.nopanel #stage{flex:1}
+  body.web #view{flex:none;height:min(92vw,46dvh)} body.web #app.nopanel #view{flex:1;height:auto}
+  body.web #cv{max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
+  body.web #topbar{height:40px;padding:0 12px} body.web #status,body.web #srcTag{display:none}
+  body.web #timeline,body.web #sig,body.web #bTypeMove,body.web #transport .sep{display:none}
+  body.web #dock{padding:8px 10px} body.web #transport{overflow-x:auto;scrollbar-width:none}
+  body.web #transport button{min-height:40px;flex:none}
+  body.web #app aside{flex:1;min-height:0;width:100%;border-left:0;border-top:1px solid var(--line)}
+  body.web #tabs button{min-height:44px} body.web .preset{min-height:44px}
+  body.web input[type=range]{min-height:28px}
+  body.web input[type=text],body.web input[type=search],body.web input[type=number],body.web select{font-size:16px}
+}
 </style>
 <script>
 (function(){ var N=window.native; if(!N||N.platform!=='win32') return; document.documentElement.classList.add('win');
@@ -2999,7 +3015,7 @@ const PRESETS = [
 
 let P = structuredClone(DEF);
 let activePreset = 0;
-let userMax = 1280;
+let userMax = (!window.native && innerWidth<=820) ? 720 : 1280;
 let morphA = null, morphB = null, morphOn = false;
 let mods = [];          // {src,target,depth}
 let lfos = [{shape:'sine',rate:0.2,phase:0},{shape:'tri',rate:0.07,phase:0},{shape:'noise',rate:0.5,phase:0}];
@@ -3760,7 +3776,7 @@ function buildUI(){
   const seedR=$('seedR'); seedR.nextElementSibling.textContent=seedR.value; inputs.seed={r:seedR,out:seedR.nextElementSibling};
   seedR.addEventListener('input',()=>{ P.seed=+seedR.value; seedR.nextElementSibling.textContent=seedR.value; });
   seedR.addEventListener('change',()=>{ renderGen(); resetState(); });
-  const msR=$('maxSideR'); msR.max = Math.min(7680, MAXTEX); msR.nextElementSibling.textContent=msR.value;
+  const msR=$('maxSideR'); msR.value=userMax; msR.max = Math.min(7680, MAXTEX); msR.nextElementSibling.textContent=msR.value;
   msR.addEventListener('input',()=>{ msR.nextElementSibling.textContent=msR.value; userMax=+msR.value; });
   msR.addEventListener('change',()=>setupSize());
   document.querySelectorAll('.sec h3').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('closed'));
